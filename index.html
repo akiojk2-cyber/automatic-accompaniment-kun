@@ -60,9 +60,14 @@ button:disabled{opacity:.4;cursor:default}
 .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}
 .card{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg)}
 h2{font-size:20px;margin:0 0 12px;font-weight:900;line-height:1.2}
-.styles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px}
+.styles{display:block}
+.sgh{font-size:14px;font-weight:700;color:var(--mute);margin:16px 0 6px}
+.sgr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.card{container-type:inline-size}
+@container (max-width:560px){.sgr{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .st{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:10px 14px;min-height:62px;white-space:normal;text-align:left;border-color:var(--line)}
 .st small{font-weight:400;font-size:13px;color:var(--mute)}
+.sgr .st{font-size:15px;padding:10px 12px}
 .st[aria-pressed=true]{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg));box-shadow:inset 0 0 0 1px var(--red)}
 .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .opts button{border-color:var(--line);font-weight:400;font-size:15px}
@@ -99,7 +104,7 @@ dialog::backdrop{background:rgba(10,10,14,.55)}
 .db dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:6px 0;font-size:15px}
 .db dt{font-weight:700}
 .db dd{margin:0;color:var(--mute)}
-.st.auto{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}
+.st.auto{width:100%;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}
 .st.auto small{font-size:14px}
 @media(max-width:600px){.db dl{grid-template-columns:minmax(0,1fr)}.db dd{margin-bottom:8px}}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.facts{margin-left:0;width:100%}}
@@ -219,7 +224,7 @@ dialog::backdrop{background:rgba(10,10,14,.55)}
    <dt>青い棒</dt><dd>ベース。高さが音の高さです。</dd>
   </dl>
   <h3>ノリを選ぶ</h3>
-  <p>「おまかせ」は、テンポ、跳ね具合（シャッフルかどうか）、16分の細かさを聴いてスタイルを選びます。選ばれた理由はボタンに表示されます。好みでなければ下の6種類から直接選んでください。</p>
+  <p>「おまかせ」は、テンポ、跳ね具合（シャッフルかどうか）、16分の細かさを聴いてスタイルを選びます。選ばれた理由はボタンに表示されます。好みでなければ、ロック・ポップ・ファンク・ハードロック・そのほかの全20種類から直接選んでください。</p>
   <h3>うまくいかないとき</h3>
   <dl>
    <dt>ドラムが裏で鳴る</dt><dd>「1拍目をずらす」を押す（最大3回で一周）。</dd>
@@ -549,13 +554,30 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 {
 const $=s=>document.querySelector(s);
 const NN=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const B8=(l=2)=>[0,2,4,6,8,10,12,14].map((x,i)=>[x,i===7?'A':'R',l]);
+const BOCT=[[0,'R',2],[2,'O',2],[4,'R',2],[6,'O',2],[8,'R',2],[10,'O',2],[12,'R',2],[14,'A',2]];
+const GROUPS=[['rock','ロック'],['pop','ポップ'],['funk','ファンク'],['hard','ハードロック'],['etc','そのほか']];
 const STYLES={
- rock:{n:'ロック8ビート',d:'まっすぐ力強く',spb:4,K:'X.....x.X.x.....',S:'....X.......X...',H:'x.x.x.x.x.x.x.x.',O:'',B:[[0,'R',2],[2,'R',2],[4,'R',2],[6,'R',2],[8,'R',2],[10,'R',2],[12,'R',2],[14,'A',2]],tone:[1200,380]},
- pop:{n:'ポップ',d:'明るく軽快',spb:4,K:'X......x..x.....',S:'....X.......X...',H:'x.x.x.x.x.x.x...',O:'..............x.',B:[[0,'R',4],[6,'R',2],[8,'5',4],[12,'O',2],[14,'A',2]],tone:[1000,350]},
- funk:{n:'ファンク',d:'16分で跳ねる',spb:4,sw:.08,K:'X..x..x...x..x..',S:'....X..g.g..X..g',H:'XxxxXxxxXxxxXxxx',O:'',B:[[0,'R',2],[3,'R',1],[6,'O',1],[7,'R',1],[10,'5',2],[12,'R',1],[14,'b7',1],[15,'A',1]],tone:[1800,450]},
- ballad:{n:'バラード',d:'ゆったり歌う',spb:4,K:'X.......x.......',S:'....x.......x...',H:'x.x.x.x.x.x.x.x.',O:'',soft:.7,B:[[0,'R',8],[8,'R',4],[12,'5',3],[15,'A',1]],tone:[600,240]},
- shuffle:{n:'シャッフル',d:'跳ねるブルース',spb:3,K:'X.....x.....',S:'...X.....X..',H:'X.xx.xX.xx.x',O:'',B:[[0,'R',3],[3,'3',3],[6,'5',3],[9,'6',3]],tone:[1000,350]},
- bossa:{n:'ボサノバ',d:'おしゃれに',spb:4,K:'X.....x.X.....x.',S:'',R:'x..x..x...x..x..',H:'xxxxxxxxxxxxxxxx',O:'',soft:.6,B:[[0,'R',6],[6,'5',2],[8,'5',6],[14,'R',2]],tone:[700,260]}
+ rock:{g:'rock',n:'ロック8ビート',d:'まっすぐ力強く',spb:4,K:'X.....x.X.x.....',S:'....X.......X...',H:'x.x.x.x.x.x.x.x.',B:B8(),tone:[1200,380]},
+ rock16:{g:'rock',n:'ロック16ビート',d:'細かく刻む',spb:4,K:'X.....x.X.x...x.',S:'....X.......X...',H:'XgxgXgxgXgxgXgxg',B:[[0,'R',3],[3,'R',1],[4,'R',2],[6,'R',2],[8,'R',3],[11,'R',1],[12,'R',2],[14,'A',2]],tone:[1300,400]},
+ rockhalf:{g:'rock',n:'ハーフタイム',d:'どっしり大きく',spb:4,K:'X.....x...X.....',S:'........X.......',H:'x.x.x.x.x.x.x.x.',B:[[0,'R',6],[6,'R',2],[8,'R',4],[12,'5',2],[14,'A',2]],tone:[1100,350]},
+ punk:{g:'rock',n:'パンク2ビート',d:'速く突っ走る',spb:4,K:'X...x...X...x...',S:'..x...x...x...x.',H:'X...x...x...x...',B:B8(),tone:[1500,450,1.6]},
+ pop:{g:'pop',n:'ポップ',d:'明るく軽快',spb:4,K:'X......x..x.....',S:'....X.......X...',H:'x.x.x.x.x.x.x...',O:'..............x.',B:[[0,'R',4],[6,'R',2],[8,'5',4],[12,'O',2],[14,'A',2]],tone:[1000,350]},
+ pop16:{g:'pop',n:'ポップ16ビート',d:'なめらかに弾む',spb:4,K:'X......x..X.....',S:'....X.......X..g',H:'xgxgxgxgxgxgxgxg',B:[[0,'R',3],[3,'R',1],[6,'R',2],[8,'5',3],[11,'5',1],[14,'A',2]],tone:[1100,360]},
+ four:{g:'pop',n:'4つ打ち',d:'ダンス系',spb:4,K:'X...X...X...X...',S:'....X.......X...',O:'..x...x...x...x.',B:[[2,'R',2],[6,'R',2],[10,'R',2],[14,'O',2]],tone:[1200,380]},
+ city:{g:'pop',n:'シティポップ',d:'おしゃれな80年代',spb:4,K:'X..x..x...x.....',S:'....X.......X...',H:'xxXxxxXxxxXxxxXx',B:BOCT,tone:[1600,420]},
+ funk:{g:'funk',n:'ファンク16',d:'16分で跳ねる',spb:4,sw:.08,K:'X..x..x...x..x..',S:'....X..g.g..X..g',H:'XxxxXxxxXxxxXxxx',B:[[0,'R',2],[3,'R',1],[6,'O',1],[7,'R',1],[10,'5',2],[12,'R',1],[14,'b7',1],[15,'A',1]],tone:[1800,450]},
+ funktight:{g:'funk',n:'タイトファンク',d:'キレよく止める',spb:4,K:'X.X.....X..X....',S:'....X..g.g.gX..g',H:'x.x.x.x.x.x.x...',O:'..............x.',B:[[0,'R',1],[2,'R',1],[3,'O',1],[7,'R',1],[8,'5',1],[10,'R',1],[11,'b7',1],[14,'O',1],[15,'A',1]],tone:[2000,500]},
+ disco:{g:'funk',n:'ディスコ',d:'キラキラ踊る',spb:4,K:'X...X...X...X...',S:'....X.......X...',H:'x...x...x...x...',O:'..x...x...x...x.',B:BOCT,tone:[1800,450]},
+ breaks:{g:'funk',n:'ブレイクビーツ',d:'ヒップホップ寄り',spb:4,sw:.12,K:'X.x.......Xx....',S:'....X..x.g.gX...',H:'x.x.x.x.x.x.x.x.',B:[[0,'R',3],[3,'R',1],[10,'R',2],[13,'b7',1],[14,'A',2]],tone:[900,300]},
+ hard:{g:'hard',n:'ハードロック',d:'重く歪ませて',spb:4,K:'X.X...x.X.X...x.',S:'....X.......X...',H:'X.x.X.x.X.x.X.x.',B:B8(),tone:[1600,500,2.5]},
+ metal:{g:'hard',n:'ツーバス',d:'連打で押し切る',spb:4,K:'xxxxxxxxxxxxxxxx',S:'....X.......X...',H:'X...X...X...X...',B:B8(),tone:[1800,550,3]},
+ gallop:{g:'hard',n:'ギャロップ',d:'馬が駆けるリズム',spb:4,K:'X.xxX.xxX.xxX.xx',S:'....X.......X...',H:'x...x...x...x...',B:[[0,'R',2],[2,'R',1],[3,'R',1],[4,'R',2],[6,'R',1],[7,'R',1],[8,'R',2],[10,'R',1],[11,'R',1],[12,'R',2],[14,'R',1],[15,'A',1]],tone:[1700,520,2.5]},
+ heavy:{g:'hard',n:'ヘヴィ',d:'地を這う重さ',spb:4,K:'X.X...X..XX.....',S:'........X.......',C:'X...X...X...X...',B:[[0,'R',2],[2,'R',2],[6,'R',2],[9,'R',1],[10,'R',2],[14,'A',2]],tone:[1400,450,2.5]},
+ ballad:{g:'etc',n:'バラード',d:'ゆったり歌う',spb:4,K:'X.......x.......',S:'....x.......x...',H:'x.x.x.x.x.x.x.x.',soft:.7,B:[[0,'R',8],[8,'R',4],[12,'5',3],[15,'A',1]],tone:[600,240]},
+ shuffle:{g:'etc',n:'シャッフル',d:'跳ねるブルース',spb:3,K:'X.....x.....',S:'...X.....X..',H:'X.xx.xX.xx.x',B:[[0,'R',3],[3,'3',3],[6,'5',3],[9,'6',3]],tone:[1000,350]},
+ reggae:{g:'etc',n:'レゲエ',d:'ゆるく裏で',spb:4,K:'........X.......',S:'',R:'........X.......',H:'x.x.x.x.x.x.x.x.',soft:.8,B:[[0,'R',3],[4,'5',2],[6,'R',2],[10,'R',2],[12,'O',2]],tone:[700,250]},
+ bossa:{g:'etc',n:'ボサノバ',d:'おしゃれに',spb:4,K:'X.....x.X.....x.',S:'',R:'x..x..x...x..x..',H:'xxxxxxxxxxxxxxxx',soft:.6,B:[[0,'R',6],[6,'5',2],[8,'5',6],[14,'R',2]],tone:[700,260]}
 };
 const S={auto:true,autoWhy:'',buf:null,name:'',A:null,beats:[],phase:0,mul:1,chords:[],style:'rock',fill:true,drums:null,bass:null,ev:{d:[],b:[]},lev:{o:1,d:1,b:1},vol:{o:1,d:.85,b:.85},playing:false,st:0,off:0,src:[],pps:70,peaks:null,demo:false};
 let ac=null;const AC=()=>ac||(ac=new (window.AudioContext||window.webkitAudioContext)());
@@ -641,7 +663,9 @@ function autoPick(){const A=S.A,b=S.beats;if(b.length<8)return['pop','短い録�
  if(tr>e8*1.35&&tr>on*.35)return['shuffle','跳ねたリズムを検出'];
  if(bpm<80)return['ballad','ゆったりめ・'+Math.round(bpm)+'BPM'];
  if(s16>Math.max(e8,on)*.55&&bpm<=125)return['funk','16分の細かい刻みを検出'];
- if(bpm>=128)return['rock','速め・'+Math.round(bpm)+'BPM'];
+ if(bpm>=165)return['punk','かなり速い・'+Math.round(bpm)+'BPM'];
+ if(bpm>=128)return on>2.4?['hard','速くて強いストローク']:['rock','速め・'+Math.round(bpm)+'BPM'];
+ if(bpm>=112&&on>2.6)return['rock16','強めのストローク・'+Math.round(bpm)+'BPM'];
  if(bpm<96&&on<1.2)return['ballad','やわらかい弾き方'];
  if(minor>.55&&bpm>=100)return['bossa','マイナー寄りでほどよいテンポ'];
  return['pop','中くらいのテンポ・'+Math.round(bpm)+'BPM']}
@@ -666,7 +690,7 @@ function arrange(){const st=STYLES[S.style],b=S.beats,nb=b.length,spb=st.spb,R=r
    if(fill&&k>=spb*2){const q=k-spb*2,n=spb*2,v=(.55+.45*q/n)*soft;if(spb===4||q%1===0){const ty=q<n*.25?'s':q<n*.5?'t1':q<n*.75?'t2':'t3';hit(ty,t,v);if(q%spb===0)hit('k',t,.8)}continue}
    const g=(p)=>p&&p[k]?p[k]:'.';
    if(!(crash&&k===0))hit('h',t,vel(g(st.H))*.9);
-   hit('k',t,vel(g(st.K)));hit('s',t,vel(g(st.S)));hit('r',t,vel(g(st.R)));hit('o',t,vel(g(st.O)))}
+   hit('k',t,vel(g(st.K)));hit('s',t,vel(g(st.S)));hit('r',t,vel(g(st.R)));hit('o',t,vel(g(st.O)));if(!(crash&&k===0))hit('c',t,vel(g(st.C))*.5)}
   for(const [step,deg,len] of st.B){const bi=j+Math.floor(step/spb);if(bi>=nb)break;if(fill&&step>=spb*3)break;const c=chordAt(bi);if(c===24)continue;
    const r=TPL[c].r,q=TPL[c].q,root=bassMidi(r);let note=root;
    if(deg==='O')note=root+12;else if(deg==='5')note=root+7;else if(deg==='3')note=root+(q?3:4);else if(deg==='6')note=root+9;else if(deg==='b7')note=root+10;
@@ -699,11 +723,11 @@ async function renderDrums(ev,dur){const K=await drumKit(),n=Math.ceil((dur+2)*4
  for(const e of ev){const sm=K[e.type][c++%3],i0=Math.round(Math.max(0,e.t)*44100),m=Math.min(sm[0].length,n-i0),v=e.v;for(let j=0;j<m;j++){L[i0+j]+=sm[0][j]*v;R[i0+j]+=sm[1][j]*v}}
  for(const d of[L,R])for(let i=0;i<n;i++){const x=d[i];d[i]=x>.6?.6+.4*Math.tanh((x-.6)/.4):x<-.6?-.6+.4*Math.tanh((x+.6)/.4):x}
  const ab=new AudioBuffer({length:n,numberOfChannels:2,sampleRate:44100});ab.copyToChannel(L,0);ab.copyToChannel(R,1);return ab}
-async function renderBass(ev,dur,tn){const sr=44100,n=Math.ceil((dur+2)*sr),out=new Float32Array(n);
+async function renderBass(ev,dur,tn){const dr=tn[2]||0,sr=44100,n=Math.ceil((dur+2)*sr),out=new Float32Array(n);
  for(const e of ev){const f=440*2**((e.m-69)/12),i0=Math.round(Math.max(0,e.t)*sr),nd=Math.round(e.d*sr),tot=Math.min(n-i0,nd+Math.round(.15*sr));let ph=0,ps=0,y1=0,y2=0,g=0;
   for(let j=0;j<tot;j++){const t=j/sr;ph+=f/sr;if(ph>=1)ph-=1;ps+=f/sr;const x=(2*ph-1)*.45+Math.sin(2*Math.PI*ps)*.9;
    const fc=tn[1]+(tn[0]-tn[1])*Math.exp(-t/.08),a=1-Math.exp(-2*Math.PI*fc/sr);y1+=a*(x-y1);y2+=a*(y1-y2);
-   const tg=j<nd?(t<.006?e.v*.5*t/.006:e.v*(.32+.18*Math.exp(-(t-.006)/.25))):0;g+=(tg-g)*(j<nd?(t<.006?1:.02):1-Math.exp(-1/(.025*sr)));out[i0+j]+=y2*g}}
+   const tg=j<nd?(t<.006?e.v*.5*t/.006:e.v*(.32+.18*Math.exp(-(t-.006)/.25))):0;g+=(tg-g)*(j<nd?(t<.006?1:.02):1-Math.exp(-1/(.025*sr)));out[i0+j]+=(dr?Math.tanh(y2*dr)/Math.tanh(dr):y2)*g}}
  const ab=new AudioBuffer({length:n,numberOfChannels:2,sampleRate:sr});ab.copyToChannel(out,0);ab.copyToChannel(out,1);return ab}
 function rmsOf(buf){let s=0,c=0;for(let ch=0;ch<buf.numberOfChannels;ch++){const d=buf.getChannelData(ch);for(let i=0;i<d.length;i+=4){const v=d[i];if(Math.abs(v)>1e-4){s+=v*v;c++}}}return Math.sqrt(s/(c||1))}
 
@@ -779,7 +803,7 @@ $('#cedOk').onclick=async()=>{if(!edit)return;const v=+$('#cedSel').value;for(le
 $('#cedX').onclick=()=>$('#ced').classList.remove('on');
 
 /* ---------- controls ---------- */
-$('#styles').innerHTML='<button class="st auto" data-k="auto" aria-pressed="true">おまかせ<small id="autoWhy">録音を聴いて選びます</small></button>'+Object.entries(STYLES).map(([k,v])=>`<button class="st" data-k="${k}" aria-pressed="false">${v.n}<small>${v.d}</small></button>`).join('');
+$('#styles').innerHTML='<button class="st auto" data-k="auto" aria-pressed="true"><span style="white-space:nowrap">おまかせ</span><small id="autoWhy">録音を聴いて選びます</small></button>'+GROUPS.map(([g,gn])=>`<h3 class="sgh">${gn}</h3><div class="sgr">`+Object.entries(STYLES).filter(([,v])=>v.g===g).map(([k,v])=>`<button class="st" data-k="${k}" aria-pressed="false">${v.n}<small>${v.d}</small></button>`).join('')+'</div>').join('');
 $('#styles').addEventListener('click',async e=>{const btn=e.target.closest('.st');if(!btn)return;if(btn.dataset.k==='auto')S.auto=true;else{S.auto=false;S.style=btn.dataset.k}syncStyles();if(S.A)await build()});
 $('#help').onclick=()=>$('#man').showModal();$('#manX').onclick=()=>$('#man').close();$('#man').addEventListener('click',e=>{if(e.target===$('#man'))$('#man').close()});
 $('#half').onclick=async()=>{if(!S.A)return;S.mul/=2;await beatsAndChords(true)};
